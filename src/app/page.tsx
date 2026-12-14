@@ -32,7 +32,7 @@ export default function HomePage() {
   return (
     <div id="beranda" className="flex flex-col">
       {/* Hero Section (PUB-1) */}
-      <section className="max-w-7xl mx-auto w-full px-4 sm:px-gutter-lg py-8 sm:py-section">
+      <section className="max-w-7xl mx-auto w-full px-4 sm:px-gutter-lg pt-8 pb-6 sm:pt-12 sm:pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-gutter-xl items-center">
           <div className="lg:col-span-6 flex flex-col gap-5 sm:gap-gutter-lg">
             <div>
@@ -93,11 +93,11 @@ export default function HomePage() {
       {/* Tentang Kami & LemariKita dalam Angka (#tentang-kami) */}
       <section
         id="tentang-kami"
-        className="scroll-mt-20 py-10 sm:py-section"
+        className="scroll-mt-20 py-6 sm:py-8"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-gutter-lg flex flex-col gap-12 sm:gap-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-gutter-xl items-center">
-            <div className="lg:col-span-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-gutter-lg flex flex-col gap-10 sm:gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-gutter-xl items-center">
+            <div className="order-2 lg:order-1 lg:col-span-5">
               <div className="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest p-2">
                 <img
                   src={ABOUT_SORTING_IMAGE}
@@ -107,8 +107,11 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 flex flex-col gap-5">
+            <div className="order-1 lg:order-2 lg:col-span-7 flex flex-col gap-5">
               <div className="flex flex-col gap-2">
+                <span className="font-label text-label-md uppercase tracking-wider text-light-primary">
+                  Tentang Kami
+                </span>
                 <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface text-balance">
                   Dari lemari yang penuh, menuju harapan yang tepat sasaran
                 </h2>
@@ -149,7 +152,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-gutter-lg items-stretch">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-gutter-lg items-stretch">
               <article className="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 sm:p-6 flex flex-col justify-between gap-3">
                 <header className="flex items-center justify-between gap-2">
                   <h3 className="font-title text-title-md text-light-on-surface-variant">
@@ -231,7 +234,7 @@ export default function HomePage() {
       </section>
 
       {/* Cara Kerja (#cara-kerja) */}
-      <section id="cara-kerja" className="scroll-mt-20 py-10 sm:py-section">
+      <section id="cara-kerja" className="scroll-mt-20 pt-6 pb-12 sm:pt-8 sm:pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-gutter-lg flex flex-col gap-6 sm:gap-gutter-xl">
           <div className="flex flex-col gap-1.5">
             <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-light-on-surface">
@@ -289,32 +292,6 @@ export default function HomePage() {
                 </p>
               </article>
             ))}
-          </div>
-
-          {/* CTA Banner */}
-          <div className="bg-light-secondary-container border border-light-outline-variant rounded-lg p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex flex-col gap-1">
-              <h3 className="font-headline text-headline-md text-light-on-secondary-container">
-                Siap berpartisipasi bersama LemariKita?
-              </h3>
-              <p className="font-body text-body-md text-light-on-secondary-container">
-                Masuk ke akun atau daftarkan akun baru untuk mulai berdonasi dan mengakses layanan.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                href="/auth"
-                className="px-5 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/auth/daftar"
-                className="px-5 py-2.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface font-label text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
-              >
-                Daftar Akun
-              </Link>
-            </div>
           </div>
         </div>
       </section>

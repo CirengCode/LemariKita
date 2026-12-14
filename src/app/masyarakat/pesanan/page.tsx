@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useLemariKita } from "@/context/LemariKitaContext";
 import { formatDate, formatRupiah } from "@/lib/constants";
@@ -239,13 +240,15 @@ export default function PesananInvoicePage() {
       />
 
       {/* Printable Invoice Kontribusi Modal (ORD-8) */}
-      {invoiceOrder && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      {typeof document !== "undefined" &&
+        invoiceOrder &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 animate-fade-in"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="w-full max-w-xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto shadow-lg animate-scale-in">
             <div className="flex items-start justify-between gap-3 border-b border-light-outline-variant pb-4">
               <div className="flex items-center gap-2.5">
                 <img src="/logo-lemarikita.svg" alt="LemariKita" className="w-9 h-9" />
@@ -361,7 +364,8 @@ export default function PesananInvoicePage() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

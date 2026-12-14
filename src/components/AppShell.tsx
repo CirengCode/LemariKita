@@ -23,7 +23,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { state, currentUser, currentOrg, logout } = useLemariKita();
   const [activeSection, setActiveSection] = useState<string>("beranda");
   const [cartBump, setCartBump] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const prevCartCountRef = useRef(state.cart.length);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (state.cart.length > prevCartCountRef.current) {
@@ -69,8 +83,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     e: React.MouseEvent<HTMLAnchorElement>,
     sectionId?: string
   ) => {
-    if (pathname !== "/") return;
+    if (pathname !== "/") {
+      setMobileMenuOpen(false);
+      return;
+    }
     e.preventDefault();
+    setMobileMenuOpen(false);
     if (!sectionId) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       window.history.replaceState(null, "", "/");
@@ -100,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen flex flex-col bg-light-surface-container-lowest text-light-on-background">
         <RouteProgressBar pathname={pathname} />
         <main className="flex-1 flex flex-col">
-          <div key={pathname} className="flex-1 flex flex-col animate-page-enter">
+          <div className="flex-1 flex flex-col animate-fade-in">
             {children}
           </div>
         </main>
@@ -141,10 +159,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen flex flex-col lg:flex-row bg-light-background text-light-on-background">
         <RouteProgressBar pathname={pathname} />
-        {/* Mobile Admin Header */}
-        <header className="lg:hidden sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+        {/* Mobile / Compact Admin Header */}
+        <header className="lg:hidden sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
           <div className="px-4 h-14 flex items-center justify-between gap-2">
-            <Link href="/admin" className="flex items-center gap-2 text-light-primary">
+            <Link href="/admin" className="flex items-center gap-2 text-light-primary shrink-0">
               <img
                 src="/logo-lemarikita.svg"
                 alt="Logo LemariKita"
@@ -160,47 +178,72 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </Link>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="px-2.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-variant font-label text-label-md"
-              >
-                Keluar
-              </button>
               <span className="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">
                 {getInitials(currentUser?.nama || "Admin Utama")}
               </span>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+                className="p-2 rounded-md text-light-on-surface hover:bg-light-surface-variant transition-colors"
+              >
+                <span className="material-symbols-outlined text-[22px] block" aria-hidden="true">
+                  {mobileMenuOpen ? "close" : "menu"}
+                </span>
+              </button>
             </div>
           </div>
-          <nav
-            className="px-4 py-2 border-t border-light-outline-variant flex items-center gap-2 overflow-x-auto"
-            aria-label="Navigasi admin mobile"
-          >
-            {adminNav.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded font-label text-label-md transition-colors duration-state-change ${
-                    active
-                      ? "bg-light-secondary-container text-light-on-secondary-container"
-                      : "text-light-on-surface-variant hover:bg-light-surface-variant"
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  <span>{item.shortLabel}</span>
-                  {item.badge > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">
-                      {item.badge}
+
+          {mobileMenuOpen && (
+            <nav
+              className="px-4 py-3 border-t border-light-outline-variant bg-light-surface shadow-md flex flex-col gap-1 animate-fade-in"
+              aria-label="Navigasi admin mobile"
+            >
+              {adminNav.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-md font-label text-label-lg transition-colors ${
+                      active
+                        ? "bg-light-secondary-container text-light-on-secondary-container"
+                        : "text-light-on-surface-variant hover:bg-light-surface-variant"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                      <span>{item.label}</span>
                     </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+                    {item.badge > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+              <div className="pt-2 mt-2 border-t border-light-outline-variant">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-error hover:bg-error-container/40 font-label text-label-lg transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    logout
+                  </span>
+                  <span>Keluar</span>
+                </button>
+              </div>
+            </nav>
+          )}
         </header>
 
         {/* Desktop Admin Sidebar */}
@@ -306,10 +349,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen flex flex-col lg:flex-row bg-light-background text-light-on-background">
         <RouteProgressBar pathname={pathname} />
-        {/* Mobile Org Header */}
-        <header className="lg:hidden sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+        {/* Mobile / Compact Org Header */}
+        <header className="lg:hidden sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant">
           <div className="px-4 h-14 flex items-center justify-between gap-2">
-            <Link href="/organisasi" className="flex items-center gap-2 text-light-primary">
+            <Link href="/organisasi" className="flex items-center gap-2 text-light-primary shrink-0">
               <img
                 src="/logo-lemarikita.svg"
                 alt="Logo LemariKita"
@@ -325,43 +368,75 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </Link>
             <div className="flex items-center gap-2">
-              {currentOrg && <StatusBadge status={currentOrg.status_verifikasi} />}
+              {currentOrg && (
+                <span className="hidden sm:inline-flex">
+                  <StatusBadge status={currentOrg.status_verifikasi} />
+                </span>
+              )}
               <button
                 type="button"
-                onClick={handleLogout}
-                aria-label="Keluar"
-                className="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-variant"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+                className="p-2 rounded-md text-light-on-surface hover:bg-light-surface-variant transition-colors"
               >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  logout
+                <span className="material-symbols-outlined text-[22px] block" aria-hidden="true">
+                  {mobileMenuOpen ? "close" : "menu"}
                 </span>
               </button>
             </div>
           </div>
-          <nav
-            className="px-4 py-2 border-t border-light-outline-variant flex items-center gap-2 overflow-x-auto"
-            aria-label="Navigasi organisasi mobile"
-          >
-            {orgNav.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded font-label text-label-md transition-colors duration-state-change ${
-                    active
-                      ? "bg-light-secondary-container text-light-on-secondary-container"
-                      : "text-light-on-surface-variant hover:bg-light-surface-variant"
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    {item.icon}
+
+          {mobileMenuOpen && (
+            <nav
+              className="px-4 py-3 border-t border-light-outline-variant bg-light-surface shadow-md flex flex-col gap-1 animate-fade-in"
+              aria-label="Navigasi organisasi mobile"
+            >
+              {currentOrg && (
+                <div className="px-3 py-2 mb-1 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-2">
+                  <span className="font-label text-label-md text-light-on-surface truncate">
+                    {currentOrg.nama_organisasi}
                   </span>
-                  <span>{item.shortLabel}</span>
-                </Link>
-              );
-            })}
-          </nav>
+                  <StatusBadge status={currentOrg.status_verifikasi} />
+                </div>
+              )}
+              {orgNav.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors ${
+                      active
+                        ? "bg-light-secondary-container text-light-on-secondary-container"
+                        : "text-light-on-surface-variant hover:bg-light-surface-variant"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+              <div className="pt-2 mt-2 border-t border-light-outline-variant">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-error hover:bg-error-container/40 font-label text-label-lg transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    logout
+                  </span>
+                  <span>Keluar</span>
+                </button>
+              </div>
+            </nav>
+          )}
         </header>
 
         {/* Desktop Org Sidebar */}
@@ -446,12 +521,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-light-background text-light-on-background">
       <RouteProgressBar pathname={pathname} />
       <header className="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-gutter-lg h-14 sm:h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 text-light-primary">
+        <div className="max-w-7xl mx-auto px-4 sm:px-gutter-lg h-14 sm:h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 text-light-primary shrink-0">
             <img
               src="/logo-lemarikita.svg"
               alt="Logo LemariKita"
-              className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
+              className="w-8 h-8 sm:w-10 sm:h-10 object-contain shrink-0"
             />
             <span className="font-headline text-title-lg sm:text-headline-md text-light-on-surface">
               LemariKita
@@ -460,7 +535,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Desktop Navigation */}
           {isMasyarakat ? (
-            <nav className="hidden md:flex items-center gap-6" aria-label="Menu masyarakat">
+            <nav className="hidden md:flex items-center gap-5 lg:gap-6" aria-label="Menu masyarakat">
               {[
                 { href: "/masyarakat/katalog", label: "Katalog" },
                 { href: "/masyarakat/donasi", label: "Donasi Saya" },
@@ -469,7 +544,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`font-label text-label-lg transition-colors duration-state-change ${
+                  className={`whitespace-nowrap font-label text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 ${
                     pathname === item.href
                       ? "text-light-primary"
                       : "text-light-on-surface-variant hover:text-light-primary"
@@ -480,11 +555,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               ))}
             </nav>
           ) : (
-            <nav className="hidden md:flex items-center gap-6" aria-label="Navigasi utama">
+            <nav className="hidden md:flex items-center gap-5 lg:gap-6" aria-label="Navigasi utama">
               <Link
                 href="/"
                 onClick={(e) => handleHomeSectionClick(e)}
-                className={`font-label text-label-lg transition-colors duration-state-change ${
+                className={`whitespace-nowrap font-label text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 ${
                   pathname === "/" && activeSection === "beranda"
                     ? "text-light-primary"
                     : "text-light-on-surface-variant hover:text-light-primary"
@@ -495,7 +570,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/#tentang-kami"
                 onClick={(e) => handleHomeSectionClick(e, "tentang-kami")}
-                className={`font-label text-label-lg transition-colors duration-state-change ${
+                className={`whitespace-nowrap font-label text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 ${
                   pathname === "/" && activeSection === "tentang-kami"
                     ? "text-light-primary"
                     : "text-light-on-surface-variant hover:text-light-primary"
@@ -506,7 +581,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/#cara-kerja"
                 onClick={(e) => handleHomeSectionClick(e, "cara-kerja")}
-                className={`font-label text-label-lg transition-colors duration-state-change ${
+                className={`whitespace-nowrap font-label text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 ${
                   pathname === "/" && activeSection === "cara-kerja"
                     ? "text-light-primary"
                     : "text-light-on-surface-variant hover:text-light-primary"
@@ -516,7 +591,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
               <Link
                 href="/masyarakat/katalog"
-                className={`font-label text-label-lg transition-colors duration-state-change ${
+                className={`whitespace-nowrap font-label text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 ${
                   pathname.startsWith("/masyarakat/katalog")
                     ? "text-light-primary"
                     : "text-light-on-surface-variant hover:text-light-primary"
@@ -528,26 +603,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {currentUser ? (
               <>
                 {isMasyarakat && (
                   <Link
                     id="navbar-cart-pill"
                     href="/masyarakat/keranjang"
-                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-light-surface-container-lowest border text-light-on-surface hover:border-light-primary transition-all duration-200 ${
+                    aria-label={`Keranjang (${state.cart.length} item)`}
+                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-light-surface-container-lowest border text-light-on-surface hover:border-light-primary hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 transition-all duration-200 ${
                       cartBump
                         ? "animate-cart-bump border-light-primary ring-2 ring-light-primary/25 bg-light-secondary-container/40"
                         : "border-light-outline-variant"
                     }`}
                   >
                     <span
-                      className="material-symbols-outlined text-[16px] sm:text-[18px] text-light-primary"
+                      className="material-symbols-outlined text-[18px] text-light-primary"
                       aria-hidden="true"
                     >
                       shopping_bag
                     </span>
-                    <span className="font-label text-label-md">Keranjang</span>
+                    <span className="hidden sm:inline font-label text-label-md">
+                      Keranjang
+                    </span>
                     <span
                       role="status"
                       className="inline-flex items-center justify-center min-w-5 h-5 sm:min-w-6 sm:h-6 px-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm sm:text-label-md tabular-nums"
@@ -560,7 +638,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {currentUser.role === "admin" && (
                   <Link
                     href="/admin"
-                    className="px-3.5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors"
+                    className="hidden sm:inline-flex px-3.5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors"
                   >
                     Panel Admin
                   </Link>
@@ -569,13 +647,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {currentUser.role === "organisasi" && (
                   <Link
                     href="/organisasi"
-                    className="px-3.5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors"
+                    className="hidden sm:inline-flex px-3.5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors"
                   >
                     Panel Organisasi
                   </Link>
                 )}
 
-                <div className="flex items-center gap-2 pl-2 border-l border-light-outline-variant">
+                <div className="flex items-center gap-1.5 sm:gap-2 md:pl-2 md:border-l md:border-light-outline-variant">
                   <Link
                     href={
                       isMasyarakat
@@ -585,7 +663,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         : "/admin"
                     }
                     title={isMasyarakat ? "Profil Saya" : "Profil"}
-                    className={`flex items-center gap-2 px-1.5 py-1 rounded-full transition-colors ${
+                    className={`flex items-center gap-2 p-1 rounded-full transition-colors ${
                       pathname === "/masyarakat/profil"
                         ? "bg-light-secondary-container/70"
                         : "hover:bg-light-surface-variant"
@@ -602,7 +680,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {getInitials(currentUser.nama)}
                       </span>
                     )}
-                    <span className="hidden sm:inline font-label text-label-md text-light-on-surface pr-1">
+                    <span className="hidden lg:inline font-label text-label-md text-light-on-surface pr-1">
                       {currentUser.nama}
                     </span>
                   </Link>
@@ -610,7 +688,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     type="button"
                     onClick={handleLogout}
                     title="Keluar"
-                    className="p-1.5 rounded text-light-on-surface-variant hover:text-error hover:bg-light-surface-variant transition-colors"
+                    className="hidden md:inline-flex p-1.5 rounded text-light-on-surface-variant hover:text-error hover:bg-light-surface-variant transition-colors"
                   >
                     <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       logout
@@ -619,96 +697,217 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
               </>
             ) : (
-              <>
+              <div className="hidden sm:flex items-center gap-2">
                 <Link
                   href="/auth"
-                  className="inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded text-light-primary hover:bg-light-surface-variant font-label text-label-md sm:text-label-lg transition-colors duration-state-change"
+                  className="inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded text-light-primary hover:bg-light-surface-variant font-label text-label-md sm:text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/auth/daftar"
-                  className="inline-flex items-center justify-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md sm:text-label-lg transition-colors duration-state-change"
+                  className="inline-flex items-center justify-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md sm:text-label-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
                 >
                   Daftar Akun
                 </Link>
-              </>
+              </div>
             )}
+
+            {/* Mobile / Narrow-Window Hamburger Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              className="md:hidden p-2 rounded-md text-light-on-surface hover:bg-light-surface-variant transition-colors"
+            >
+              <span className="material-symbols-outlined text-[22px] block" aria-hidden="true">
+                {mobileMenuOpen ? "close" : "menu"}
+              </span>
+            </button>
           </div>
         </div>
 
-        {/* Mobile Horizontal Sub-Navigation */}
-        {isMasyarakat ? (
+        {/* Collapsible Mobile / Compact Navigation Drawer */}
+        {mobileMenuOpen && (
           <nav
-            className="md:hidden px-4 py-2 border-t border-light-outline-variant flex items-center gap-5 overflow-x-auto"
-            aria-label="Menu masyarakat mobile"
+            className="md:hidden px-4 py-3 border-t border-light-outline-variant bg-light-surface shadow-md flex flex-col gap-1 animate-fade-in"
+            aria-label={isMasyarakat ? "Menu masyarakat mobile" : "Navigasi publik mobile"}
           >
-            {[
-              { href: "/masyarakat/katalog", label: "Katalog" },
-              { href: "/masyarakat/donasi", label: "Donasi Saya" },
-              { href: "/masyarakat/pesanan", label: "Pesanan & Invoice" },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`shrink-0 font-label text-label-md ${
-                  pathname === item.href
-                    ? "text-light-primary"
-                    : "text-light-on-surface-variant"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        ) : (
-          <nav
-            className="md:hidden px-4 py-2 border-t border-light-outline-variant flex items-center gap-5 overflow-x-auto"
-            aria-label="Navigasi publik mobile"
-          >
-            <Link
-              href="/"
-              onClick={(e) => handleHomeSectionClick(e)}
-              className={`shrink-0 font-label text-label-md transition-colors ${
-                pathname === "/" && activeSection === "beranda"
-                  ? "text-light-primary"
-                  : "text-light-on-surface-variant"
-              }`}
-            >
-              Beranda
-            </Link>
-            <Link
-              href="/#tentang-kami"
-              onClick={(e) => handleHomeSectionClick(e, "tentang-kami")}
-              className={`shrink-0 font-label text-label-md transition-colors ${
-                pathname === "/" && activeSection === "tentang-kami"
-                  ? "text-light-primary"
-                  : "text-light-on-surface-variant"
-              }`}
-            >
-              Tentang Kami
-            </Link>
-            <Link
-              href="/#cara-kerja"
-              onClick={(e) => handleHomeSectionClick(e, "cara-kerja")}
-              className={`shrink-0 font-label text-label-md transition-colors ${
-                pathname === "/" && activeSection === "cara-kerja"
-                  ? "text-light-primary"
-                  : "text-light-on-surface-variant"
-              }`}
-            >
-              Cara Kerja
-            </Link>
-            <Link
-              href="/masyarakat/katalog"
-              className={`shrink-0 font-label text-label-md ${
-                pathname.startsWith("/masyarakat/katalog")
-                  ? "text-light-primary"
-                  : "text-light-on-surface-variant"
-              }`}
-            >
-              Katalog
-            </Link>
+            {isMasyarakat ? (
+              [
+                { href: "/masyarakat/katalog", label: "Katalog", icon: "storefront" },
+                { href: "/masyarakat/donasi", label: "Donasi Saya", icon: "volunteer_activism" },
+                { href: "/masyarakat/pesanan", label: "Pesanan & Invoice", icon: "receipt_long" },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors ${
+                    pathname === item.href
+                      ? "bg-light-secondary-container text-light-on-secondary-container"
+                      : "text-light-on-surface-variant hover:bg-light-surface-variant"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </Link>
+              ))
+            ) : (
+              <>
+                <Link
+                  href="/"
+                  onClick={(e) => handleHomeSectionClick(e)}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors ${
+                    pathname === "/" && activeSection === "beranda"
+                      ? "bg-light-secondary-container text-light-on-secondary-container"
+                      : "text-light-on-surface-variant hover:bg-light-surface-variant"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    home
+                  </span>
+                  <span>Beranda</span>
+                </Link>
+                <Link
+                  href="/#tentang-kami"
+                  onClick={(e) => handleHomeSectionClick(e, "tentang-kami")}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors ${
+                    pathname === "/" && activeSection === "tentang-kami"
+                      ? "bg-light-secondary-container text-light-on-secondary-container"
+                      : "text-light-on-surface-variant hover:bg-light-surface-variant"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    info
+                  </span>
+                  <span>Tentang Kami</span>
+                </Link>
+                <Link
+                  href="/#cara-kerja"
+                  onClick={(e) => handleHomeSectionClick(e, "cara-kerja")}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors ${
+                    pathname === "/" && activeSection === "cara-kerja"
+                      ? "bg-light-secondary-container text-light-on-secondary-container"
+                      : "text-light-on-surface-variant hover:bg-light-surface-variant"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    checklist
+                  </span>
+                  <span>Cara Kerja</span>
+                </Link>
+                <Link
+                  href="/masyarakat/katalog"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-label text-label-lg transition-colors ${
+                    pathname.startsWith("/masyarakat/katalog")
+                      ? "bg-light-secondary-container text-light-on-secondary-container"
+                      : "text-light-on-surface-variant hover:bg-light-surface-variant"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    storefront
+                  </span>
+                  <span>Katalog</span>
+                </Link>
+              </>
+            )}
+
+            <div className="pt-2 mt-2 border-t border-light-outline-variant flex flex-col gap-1.5">
+              {currentUser ? (
+                <>
+                  {currentUser.role === "admin" && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="sm:hidden flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg"
+                    >
+                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                        dashboard
+                      </span>
+                      <span>Panel Admin</span>
+                    </Link>
+                  )}
+                  {currentUser.role === "organisasi" && (
+                    <Link
+                      href="/organisasi"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="sm:hidden flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg"
+                    >
+                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                        dashboard
+                      </span>
+                      <span>Panel Organisasi</span>
+                    </Link>
+                  )}
+                  <Link
+                    href={
+                      isMasyarakat
+                        ? "/masyarakat/profil"
+                        : currentUser.role === "organisasi"
+                        ? "/organisasi/profil"
+                        : "/admin"
+                    }
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-light-surface-variant transition-colors"
+                  >
+                    {currentUser.foto_profil ? (
+                      <img
+                        src={currentUser.foto_profil}
+                        alt={currentUser.nama}
+                        className="w-8 h-8 rounded-full object-cover border border-light-outline-variant shrink-0"
+                      />
+                    ) : (
+                      <span className="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-md shrink-0">
+                        {getInitials(currentUser.nama)}
+                      </span>
+                    )}
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-label text-label-lg text-light-on-surface truncate">
+                        {currentUser.nama}
+                      </span>
+                      <span className="font-body text-label-sm text-light-on-surface-variant truncate">
+                        {currentUser.email}
+                      </span>
+                    </div>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-error hover:bg-error-container/40 font-label text-label-lg transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      logout
+                    </span>
+                    <span>Keluar</span>
+                  </button>
+                </>
+              ) : (
+                <div className="sm:hidden grid grid-cols-2 gap-2 pt-1">
+                  <Link
+                    href="/auth"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center justify-center px-4 py-2.5 rounded border border-light-outline-variant text-light-primary font-label text-label-lg"
+                  >
+                    Masuk
+                  </Link>
+                  <Link
+                    href="/auth/daftar"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center justify-center px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg"
+                  >
+                    Daftar Akun
+                  </Link>
+                </div>
+              )}
+            </div>
           </nav>
         )}
       </header>

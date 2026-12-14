@@ -42,7 +42,7 @@ export default function AuthRegisterPage() {
     if (!file) return;
     const check = validateUploadFile(file, true);
     if (!check.ok) {
-      setError(check.error || "Berkas tidak valid.");
+      setError(check.error || "File tidak valid.");
       return;
     }
     setError("");
@@ -416,14 +416,14 @@ export default function AuthRegisterPage() {
             />
             <div className="border border-dashed border-light-outline-variant rounded-md p-4 bg-light-surface flex items-center justify-between gap-3">
               <span className="font-body text-body-md text-light-on-surface-variant truncate">
-                {fileDokumen || "Belum ada berkas dipilih"}
+                {fileDokumen ? `File: ${fileDokumen}` : "Belum ada file dipilih"}
               </span>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="font-label text-label-md text-light-primary hover:underline shrink-0"
               >
-                Pilih Berkas
+                Pilih File
               </button>
             </div>
           </div>

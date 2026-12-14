@@ -152,7 +152,7 @@ export default function KatalogPage() {
               Katalog Pakaian Layak Pakai
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant">
-              Setiap pakaian berstok tunggal (1 pcs = 1 stok) dengan kontribusi sosial mulai dari Rp10.000 per pakaian.
+              Pilih pakaian layak pakai dengan kontribusi sosial mulai dari Rp10.000.
             </p>
           </div>
           <Link
@@ -167,104 +167,170 @@ export default function KatalogPage() {
         </div>
 
         {/* Filter Bar */}
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-gutter-md items-end">
-          <div className="sm:col-span-2">
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-3.5 sm:p-4 flex flex-col gap-3 transition-shadow duration-200 hover:shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-gutter-md items-end">
+            <div className="sm:col-span-2">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-light-on-surface">
+                  Cari Pakaian
+                </span>
+                <div className="group relative flex items-center">
+                  <span
+                    className="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[20px] pointer-events-none transition-all duration-200 group-hover:text-light-primary/80 group-focus-within:text-light-primary group-focus-within:scale-110"
+                    aria-hidden="true"
+                  >
+                    search
+                  </span>
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Cari nama atau jenis pakaian"
+                    className={`w-full pl-10 ${search ? "pr-9" : "pr-4"} py-2 rounded border text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:bg-light-surface-container-lowest focus:outline-none ${
+                      search
+                        ? "bg-light-secondary-container/30 border-light-primary/60"
+                        : "bg-light-surface border-light-outline-variant"
+                    }`}
+                  />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => setSearch("")}
+                      aria-label="Hapus pencarian"
+                      className="absolute right-2.5 p-0.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant transition-colors animate-scale-in"
+                    >
+                      <span className="material-symbols-outlined text-[16px] block" aria-hidden="true">
+                        close
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </label>
+            </div>
+
             <label className="flex flex-col gap-1.5">
               <span className="font-label text-label-md text-light-on-surface">
-                Cari Pakaian
+                Kategori
               </span>
-              <div className="relative flex items-center">
-                <span
-                  className="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[20px] pointer-events-none"
-                  aria-hidden="true"
-                >
-                  search
-                </span>
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Cari nama atau jenis pakaian"
-                  className="w-full pl-10 pr-4 py-2 rounded bg-light-surface border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:border-light-primary focus:outline-none"
-                />
-              </div>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={`w-full px-3 py-2 rounded border font-body text-body-md cursor-pointer transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:outline-none ${
+                  category !== "ALL"
+                    ? "bg-light-secondary-container/40 border-light-primary/60 text-light-on-secondary-container font-medium"
+                    : "bg-light-surface border-light-outline-variant text-light-on-surface"
+                }`}
+              >
+                <option value="ALL">Semua Kategori</option>
+                {CLOTHING_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface">
+                Ukuran
+              </span>
+              <select
+                value={size}
+                onChange={(e) => setSize(e.target.value)}
+                className={`w-full px-3 py-2 rounded border font-body text-body-md cursor-pointer transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:outline-none ${
+                  size !== "ALL"
+                    ? "bg-light-secondary-container/40 border-light-primary/60 text-light-on-secondary-container font-medium"
+                    : "bg-light-surface border-light-outline-variant text-light-on-surface"
+                }`}
+              >
+                <option value="ALL">Semua Ukuran</option>
+                {CLOTHING_SIZES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface">
+                Kondisi
+              </span>
+              <select
+                value={condition}
+                onChange={(e) => setCondition(e.target.value)}
+                className={`w-full px-3 py-2 rounded border font-body text-body-md cursor-pointer transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:outline-none ${
+                  condition !== "ALL"
+                    ? "bg-light-secondary-container/40 border-light-primary/60 text-light-on-secondary-container font-medium"
+                    : "bg-light-surface border-light-outline-variant text-light-on-surface"
+                }`}
+              >
+                <option value="ALL">Semua Kondisi</option>
+                {CLOTHING_CONDITIONS.map((k) => (
+                  <option key={k} value={k}>
+                    {k}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-on-surface">
+                Ketersediaan
+              </span>
+              <select
+                value={availability}
+                onChange={(e) => setAvailability(e.target.value)}
+                className={`w-full px-3 py-2 rounded border font-body text-body-md cursor-pointer transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:outline-none ${
+                  availability !== "ALL"
+                    ? "bg-light-secondary-container/40 border-light-primary/60 text-light-on-secondary-container font-medium"
+                    : "bg-light-surface border-light-outline-variant text-light-on-surface"
+                }`}
+              >
+                <option value="ALL">Semua Status</option>
+                <option value="tersedia">Tersedia</option>
+                <option value="dipesan">Habis</option>
+              </select>
             </label>
           </div>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-light-on-surface">
-              Kategori
-            </span>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary"
-            >
-              <option value="ALL">Semua Kategori</option>
-              {CLOTHING_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-light-on-surface">
-              Ukuran
-            </span>
-            <select
-              value={size}
-              onChange={(e) => setSize(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary"
-            >
-              <option value="ALL">Semua Ukuran</option>
-              {CLOTHING_SIZES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-light-on-surface">
-              Kondisi
-            </span>
-            <select
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary"
-            >
-              <option value="ALL">Semua Kondisi</option>
-              {CLOTHING_CONDITIONS.map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-light-on-surface">
-              Ketersediaan
-            </span>
-            <select
-              value={availability}
-              onChange={(e) => setAvailability(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary"
-            >
-              <option value="ALL">Semua Status</option>
-              <option value="tersedia">Tersedia</option>
-              <option value="dipesan">Habis</option>
-            </select>
-          </label>
+          {(search.trim() !== "" ||
+            category !== "ALL" ||
+            size !== "ALL" ||
+            condition !== "ALL" ||
+            availability !== "ALL") && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-light-outline-variant/70 animate-fade-in">
+              <span className="font-body text-label-md text-light-on-surface-variant">
+                Menampilkan{" "}
+                <strong className="font-mono text-light-on-surface tabular-nums">
+                  {catalogItems.length}
+                </strong>{" "}
+                pakaian sesuai filter
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setCategory("ALL");
+                  setSize("ALL");
+                  setCondition("ALL");
+                  setAvailability("ALL");
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/50 hover:border-light-primary/60 font-label text-label-sm transition-all duration-200 active:scale-95"
+              >
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                  restart_alt
+                </span>
+                <span>Reset Filter</span>
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Catalog Grid (2-col on mobile, 3-col on desktop like Stitch!) */}
       {catalogItems.length === 0 ? (
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-10 text-center flex flex-col items-center gap-2">
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-10 text-center flex flex-col items-center gap-2 animate-fade-in">
           <span className="material-symbols-outlined text-[36px] text-light-on-surface-variant">
             checkroom
           </span>
@@ -277,7 +343,8 @@ export default function KatalogPage() {
         </div>
       ) : (
         <section
-          className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-gutter-lg items-stretch"
+          key={`${category}-${size}-${condition}-${availability}`}
+          className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-gutter-lg items-stretch animate-fade-in"
           aria-label="Daftar pakaian katalog"
         >
           {catalogItems.map((item) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { useLemariKita } from "@/context/LemariKitaContext";
 import { formatDate, formatRupiah } from "@/lib/constants";
 import { Order } from "@/lib/types";
@@ -223,12 +224,14 @@ export default function AdminPesananPage() {
       />
 
       {/* Manual Courier & Resi Modal */}
-      {shipOrder && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 animate-fade-in"
-          role="dialog"
-          aria-modal="true"
-        >
+      {typeof document !== "undefined" &&
+        shipOrder &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 animate-fade-in"
+            role="dialog"
+            aria-modal="true"
+          >
           <form
             onSubmit={handleMarkShipped}
             className="w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-4 shadow-lg animate-scale-in"
@@ -274,7 +277,8 @@ export default function AdminPesananPage() {
               </button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

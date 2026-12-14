@@ -111,14 +111,14 @@ export function validateUploadFile(
     return {
       ok: false,
       error: allowPdf
-        ? "Format berkas harus JPG, PNG, atau PDF."
+        ? "Format file harus JPG, PNG, atau PDF."
         : "Format foto harus JPG atau PNG.",
     };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return {
       ok: false,
-      error: "Ukuran berkas melebihi batas maksimal 2 MB.",
+      error: "Ukuran file melebihi batas maksimal 2 MB.",
     };
   }
   return { ok: true };

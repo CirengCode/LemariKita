@@ -7,6 +7,7 @@ import { useLemariKita, NewAssistanceItemInput } from "@/context/LemariKitaConte
 import {
   CLOTHING_CATEGORIES,
   CLOTHING_SIZES,
+  detectShippingRateByAddress,
   formatRupiah,
   PCS_PER_DOZEN,
   validateUploadFile,
@@ -35,11 +36,10 @@ function AjukanBantuanContent() {
   ]);
 
   const [alasan, setAlasan] = useState("");
-  const [dokumentasi, setDokumentasi] = useState("surat_posko_kejadian.pdf");
+  const [dokumentasi, setDokumentasi] = useState("");
   const [metode, setMetode] = useState<DeliveryMethod>("ambil_langsung");
-  const [alamatPengiriman, setAlamatPengiriman] = useState(currentOrg?.alamat || "");
-  const [zonaId, setZonaId] = useState(state.shipping_rates[0]?.id || "ZONA-A");
-  const [nominalOngkir, setNominalOngkir] = useState("");
+  const [useCustomAddress, setUseCustomAddress] = useState(false);
+  const [customAlamat, setCustomAlamat] = useState("");
   const [buktiOngkir, setBuktiOngkir] = useState("");
   const [error, setError] = useState("");
 
@@ -78,11 +78,14 @@ function AjukanBantuanContent() {
   }
 
   const blockReason = getOrgBlockReason(currentOrg.id);
-  const selectedRate =
-    metode === "kirim"
-      ? state.shipping_rates.find((r) => r.id === zonaId) ??
-        state.shipping_rates[0]
-      : null;
+  const orgProfileAddress = currentOrg.alamat?.trim() || "";
+  const usingProfileAddress = !useCustomAddress && Boolean(orgProfileAddress);
+  const effectiveAlamat = usingProfileAddress ? orgProfileAddress : customAlamat;
+  const detectedShipping = detectShippingRateByAddress(
+    effectiveAlamat,
+    state.shipping_rates
+  );
+  const selectedRate = metode === "kirim" ? detectedShipping.rate : null;
   const ongkir = selectedRate ? selectedRate.tarif : 0;
 
   const getStockCount = (kat: ClothingCategory, uk: string) => {
@@ -122,7 +125,7 @@ function AjukanBantuanContent() {
     if (!file) return;
     const check = validateUploadFile(file, true);
     if (!check.ok) {
-      setError(check.error || "Berkas tidak valid.");
+      setError(check.error || "File tidak valid.");
       return;
     }
     setError("");
@@ -132,6 +135,10 @@ function AjukanBantuanContent() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (metode === "kirim" && !effectiveAlamat.trim()) {
+      setError("Alamat pengiriman wajib diisi.");
+      return;
+    }
     const res = submitAssistanceRequest({
       jenis_musibah: jenisMusibah,
       lokasi,
@@ -140,10 +147,9 @@ function AjukanBantuanContent() {
       alasan,
       dokumentasi,
       metode_penerimaan: metode,
-      alamat_pengiriman: metode === "kirim" ? alamatPengiriman : undefined,
+      alamat_pengiriman: metode === "kirim" ? effectiveAlamat.trim() : undefined,
       zona_ongkir_id: selectedRate?.id,
-      nominal_ongkir_bayar:
-        metode === "kirim" ? Number(nominalOngkir.replace(/\D/g, "")) : 0,
+      nominal_ongkir_bayar: metode === "kirim" ? ongkir : 0,
       bukti_bayar_ongkir: buktiOngkir,
       items,
     });
@@ -504,17 +510,19 @@ function AjukanBantuanContent() {
                 onChange={(e) => handleDocUpload(e, setDokumentasi)}
                 className="px-3 py-2 rounded bg-light-surface border border-dashed border-light-outline-variant font-body text-label-md"
               />
-              <span className="font-mono text-label-sm text-light-on-surface-variant">
-                Berkas terpilih: {dokumentasi}
-              </span>
+              {dokumentasi && (
+                <span className="font-mono text-label-sm text-light-on-surface-variant">
+                  File: {dokumentasi}
+                </span>
+              )}
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <label
-                className={`p-3.5 rounded border cursor-pointer flex items-start gap-2.5 ${
+                className={`p-4 rounded-md border cursor-pointer flex items-start gap-3 transition-colors ${
                   metode === "ambil_langsung"
                     ? "border-light-primary bg-light-secondary-container"
-                    : "border-light-outline-variant bg-light-surface"
+                    : "border-light-outline-variant bg-light-surface hover:border-light-primary/50"
                 }`}
               >
                 <input
@@ -522,23 +530,23 @@ function AjukanBantuanContent() {
                   name="org_metode"
                   checked={metode === "ambil_langsung"}
                   onChange={() => setMetode("ambil_langsung")}
-                  className="mt-0.5"
+                  className="mt-1 shrink-0 accent-light-primary focus:ring-light-primary"
                 />
-                <div>
-                  <span className="font-label text-label-lg block">
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <span className="font-label text-label-lg text-light-on-surface">
                     Ambil Langsung di Hub
                   </span>
                   <span className="font-body text-label-md text-light-on-surface-variant">
-                    Gratis biaya (Rp0)
+                    Gratis ongkir • Ambil di Hub Samarinda
                   </span>
                 </div>
               </label>
 
               <label
-                className={`p-3.5 rounded border cursor-pointer flex items-start gap-2.5 ${
+                className={`p-4 rounded-md border cursor-pointer flex items-start gap-3 transition-colors ${
                   metode === "kirim"
                     ? "border-light-primary bg-light-secondary-container"
-                    : "border-light-outline-variant bg-light-surface"
+                    : "border-light-outline-variant bg-light-surface hover:border-light-primary/50"
                 }`}
               >
                 <input
@@ -546,80 +554,155 @@ function AjukanBantuanContent() {
                   name="org_metode"
                   checked={metode === "kirim"}
                   onChange={() => setMetode("kirim")}
-                  className="mt-0.5"
+                  className="mt-1 shrink-0 accent-light-primary focus:ring-light-primary"
                 />
-                <div>
-                  <span className="font-label text-label-lg block">
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <span className="font-label text-label-lg text-light-on-surface">
                     Dikirim ke Alamat Posko
                   </span>
                   <span className="font-body text-label-md text-light-on-surface-variant">
-                    Pakaian gratis, organisasi menanggung ongkir saja
+                    Pakaian gratis, ongkir sesuai zona
                   </span>
                 </div>
               </label>
             </div>
 
-            {metode === "kirim" && (
-              <div className="p-4 rounded bg-light-surface border border-light-outline-variant flex flex-col gap-3">
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-md">Zona Ongkir Statis</span>
-                  <select
-                    value={zonaId}
-                    onChange={(e) => setZonaId(e.target.value)}
-                    className="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md"
+            {metode === "ambil_langsung" && (
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-md text-light-on-surface">
+                  Lokasi Pengambilan
+                </span>
+                <div className="px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant flex items-start gap-2.5">
+                  <span
+                    className="material-symbols-outlined text-[18px] text-light-primary mt-0.5 shrink-0"
+                    aria-hidden="true"
                   >
-                    {state.shipping_rates.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.zona} — {formatRupiah(r.tarif)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-md">Alamat Pengiriman</span>
-                  <input
-                    type="text"
-                    required
-                    value={alamatPengiriman}
-                    onChange={(e) => setAlamatPengiriman(e.target.value)}
-                    className="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md"
-                  />
-                </label>
-
-                <label className="flex flex-col gap-1">
-                  <div className="flex justify-between">
-                    <span className="font-label text-label-md">
-                      Pembayaran Ongkir ({formatRupiah(ongkir)})
+                    storefront
+                  </span>
+                  <div className="flex flex-col gap-0.5 min-w-0">
+                    <span className="font-body text-body-md text-light-on-surface">
+                      {state.settings.lokasi_hub}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setNominalOngkir(String(ongkir))}
-                      className="font-label text-label-sm text-light-primary hover:underline"
-                    >
-                      Isi Nominal Pas
-                    </button>
+                    <span className="font-body text-label-sm text-light-on-surface-variant">
+                      Jam operasional: {state.settings.jam_operasional}
+                    </span>
                   </div>
-                  <input
-                    type="text"
-                    required
-                    value={nominalOngkir}
-                    onChange={(e) => setNominalOngkir(e.target.value)}
-                    placeholder={String(ongkir)}
-                    className="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md"
-                  />
-                </label>
+                </div>
+              </div>
+            )}
 
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-md">
-                    Bukti Bayar Ongkir
+            {metode === "kirim" && (
+              <div className="p-4 rounded-md bg-light-surface border border-light-outline-variant flex flex-col gap-3.5">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-label-md text-light-on-surface">
+                      Alamat Pengiriman
+                    </span>
+                    {orgProfileAddress && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (usingProfileAddress) {
+                            setUseCustomAddress(true);
+                            setCustomAlamat("");
+                          } else {
+                            setUseCustomAddress(false);
+                          }
+                        }}
+                        className="font-label text-label-sm text-light-primary hover:underline"
+                      >
+                        {usingProfileAddress ? "Ganti Alamat" : "Gunakan Alamat Profil"}
+                      </button>
+                    )}
+                  </div>
+
+                  {usingProfileAddress ? (
+                    <div className="px-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex items-start gap-2.5">
+                      <span
+                        className="material-symbols-outlined text-[18px] text-light-primary mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      >
+                        location_on
+                      </span>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="font-body text-body-md text-light-on-surface">
+                          {orgProfileAddress}
+                        </span>
+                        <span className="font-body text-label-sm text-light-on-surface-variant">
+                          Alamat Utama pada Profil
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-1">
+                      <input
+                        type="text"
+                        required
+                        value={customAlamat}
+                        onChange={(e) => setCustomAlamat(e.target.value)}
+                        placeholder="Alamat tujuan lengkap (sertakan kota/kabupaten)"
+                        className="w-full px-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:outline-none"
+                      />
+                      <span className="font-body text-label-sm text-light-on-surface-variant">
+                        {orgProfileAddress
+                          ? "Alamat ini hanya digunakan untuk pengajuan ini."
+                          : "Masukkan alamat tujuan pengiriman bantuan."}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {selectedRate && (
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label text-label-md text-light-on-surface">
+                        Zona Ongkos Kirim
+                      </span>
+                      <span className="font-body text-label-sm text-light-on-surface-variant">
+                        Otomatis sesuai alamat
+                      </span>
+                    </div>
+                    <div className="px-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-3">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <span
+                          className="material-symbols-outlined text-[18px] text-light-primary mt-0.5 shrink-0"
+                          aria-hidden="true"
+                        >
+                          local_shipping
+                        </span>
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <span className="font-body text-body-md text-light-on-surface">
+                            {selectedRate.zona}
+                          </span>
+                          <span className="font-body text-label-sm text-light-on-surface-variant">
+                            {detectedShipping.matched
+                              ? `Estimasi berat ${selectedRate.rentang_berat}`
+                              : "Sertakan nama kota/kabupaten di alamat agar zona terdeteksi akurat"}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="font-mono text-mono-md text-light-primary tabular-nums shrink-0">
+                        {formatRupiah(selectedRate.tarif)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-label text-label-md text-light-on-surface">
+                    Unggah Bukti Bayar Ongkir (JPG/PNG/PDF, maks 2 MB)
                   </span>
                   <input
                     type="file"
                     accept=".jpg,.jpeg,.png,.pdf"
                     onChange={(e) => handleDocUpload(e, setBuktiOngkir)}
-                    className="px-3 py-1.5 rounded bg-light-surface-container-lowest border border-dashed border-light-outline-variant font-body text-label-md"
+                    className="px-3 py-2 rounded bg-light-surface-container-lowest border border-dashed border-light-outline-variant font-body text-label-md"
                   />
+                  {buktiOngkir && (
+                    <span className="font-mono text-label-sm text-light-on-surface-variant">
+                      File: {buktiOngkir}
+                    </span>
+                  )}
                 </label>
               </div>
             )}

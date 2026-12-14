@@ -77,17 +77,36 @@ function AdminDonasiContent() {
           </h1>
         </div>
 
-        <div className="w-full md:w-80 relative flex items-center">
-          <span className="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[20px]">
+        <div className="group w-full md:w-80 relative flex items-center">
+          <span
+            className="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[20px] pointer-events-none transition-all duration-200 group-hover:text-light-primary/80 group-focus-within:text-light-primary group-focus-within:scale-110"
+            aria-hidden="true"
+          >
             search
           </span>
           <input
-            type="search"
+            type="text"
             value={searchKode}
             onChange={(e) => setSearchKode(e.target.value)}
             placeholder="Cari kode donasi atau nama donatur"
-            className="w-full pl-10 pr-4 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md focus:border-light-primary focus:outline-none"
+            className={`w-full pl-10 ${searchKode ? "pr-9" : "pr-4"} py-2.5 rounded border font-body text-body-md transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:bg-light-surface-container-lowest focus:outline-none ${
+              searchKode
+                ? "bg-light-secondary-container/30 border-light-primary/60"
+                : "bg-light-surface-container-lowest border-light-outline-variant"
+            }`}
           />
+          {searchKode && (
+            <button
+              type="button"
+              onClick={() => setSearchKode("")}
+              aria-label="Hapus pencarian"
+              className="absolute right-2.5 p-0.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant transition-colors animate-scale-in"
+            >
+              <span className="material-symbols-outlined text-[16px] block" aria-hidden="true">
+                close
+              </span>
+            </button>
+          )}
         </div>
       </div>
 

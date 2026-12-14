@@ -131,61 +131,135 @@ export default function AdminInventarisPage() {
       )}
 
       {/* Filter Bar */}
-      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari ID atau nama pakaian"
-          className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
-        />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
-        >
-          <option value="ALL">Semua Status Stok</option>
-          <option value="tersedia">Tersedia</option>
-          <option value="dipesan">Pending</option>
-          <option value="dialokasikan">Dialokasikan</option>
-          <option value="dikeluarkan">Habis</option>
-        </select>
-        <select
-          value={catFilter}
-          onChange={(e) => setCatFilter(e.target.value)}
-          className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
-        >
-          <option value="ALL">Semua Kategori</option>
-          {CLOTHING_CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select
-          value={sizeFilter}
-          onChange={(e) => setSizeFilter(e.target.value)}
-          className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
-        >
-          <option value="ALL">Semua Ukuran</option>
-          {CLOTHING_SIZES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        <select
-          value={condFilter}
-          onChange={(e) => setCondFilter(e.target.value)}
-          className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
-        >
-          <option value="ALL">Semua Kondisi</option>
-          {CLOTHING_CONDITIONS.map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>
+      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-3 transition-shadow duration-200 hover:shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="group relative flex items-center">
+            <span
+              className="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-[18px] pointer-events-none transition-all duration-200 group-hover:text-light-primary/80 group-focus-within:text-light-primary group-focus-within:scale-110"
+              aria-hidden="true"
+            >
+              search
+            </span>
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari ID atau nama pakaian"
+              className={`w-full pl-9 ${search ? "pr-8" : "pr-3"} py-2 rounded border font-body text-body-md transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:bg-light-surface-container-lowest focus:outline-none ${
+                search
+                  ? "bg-light-secondary-container/30 border-light-primary/60"
+                  : "bg-light-surface border-light-outline-variant"
+              }`}
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Hapus pencarian"
+                className="absolute right-2 p-0.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-variant transition-colors animate-scale-in"
+              >
+                <span className="material-symbols-outlined text-[15px] block" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            )}
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className={`px-3 py-2 rounded border font-body text-body-md cursor-pointer transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:outline-none ${
+              statusFilter !== "ALL"
+                ? "bg-light-secondary-container/40 border-light-primary/60 text-light-on-secondary-container font-medium"
+                : "bg-light-surface border-light-outline-variant text-light-on-surface"
+            }`}
+          >
+            <option value="ALL">Semua Status Stok</option>
+            <option value="tersedia">Tersedia</option>
+            <option value="dipesan">Pending</option>
+            <option value="dialokasikan">Dialokasikan</option>
+            <option value="dikeluarkan">Habis</option>
+          </select>
+          <select
+            value={catFilter}
+            onChange={(e) => setCatFilter(e.target.value)}
+            className={`px-3 py-2 rounded border font-body text-body-md cursor-pointer transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:outline-none ${
+              catFilter !== "ALL"
+                ? "bg-light-secondary-container/40 border-light-primary/60 text-light-on-secondary-container font-medium"
+                : "bg-light-surface border-light-outline-variant text-light-on-surface"
+            }`}
+          >
+            <option value="ALL">Semua Kategori</option>
+            {CLOTHING_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <select
+            value={sizeFilter}
+            onChange={(e) => setSizeFilter(e.target.value)}
+            className={`px-3 py-2 rounded border font-body text-body-md cursor-pointer transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:outline-none ${
+              sizeFilter !== "ALL"
+                ? "bg-light-secondary-container/40 border-light-primary/60 text-light-on-secondary-container font-medium"
+                : "bg-light-surface border-light-outline-variant text-light-on-surface"
+            }`}
+          >
+            <option value="ALL">Semua Ukuran</option>
+            {CLOTHING_SIZES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          <select
+            value={condFilter}
+            onChange={(e) => setCondFilter(e.target.value)}
+            className={`px-3 py-2 rounded border font-body text-body-md cursor-pointer transition-all duration-200 hover:border-light-primary/60 focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 focus:outline-none ${
+              condFilter !== "ALL"
+                ? "bg-light-secondary-container/40 border-light-primary/60 text-light-on-secondary-container font-medium"
+                : "bg-light-surface border-light-outline-variant text-light-on-surface"
+            }`}
+          >
+            <option value="ALL">Semua Kondisi</option>
+            {CLOTHING_CONDITIONS.map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {(search.trim() !== "" ||
+          statusFilter !== "ALL" ||
+          catFilter !== "ALL" ||
+          sizeFilter !== "ALL" ||
+          condFilter !== "ALL") && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-light-outline-variant/70 animate-fade-in">
+            <span className="font-body text-label-md text-light-on-surface-variant">
+              Menampilkan{" "}
+              <strong className="font-mono text-light-on-surface tabular-nums">
+                {filtered.length}
+              </strong>{" "}
+              item inventaris
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("ALL");
+                setCatFilter("ALL");
+                setSizeFilter("ALL");
+                setCondFilter("ALL");
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface border border-light-outline-variant text-light-primary hover:bg-light-secondary-container/50 hover:border-light-primary/60 font-label text-label-sm transition-all duration-200 active:scale-95"
+            >
+              <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                restart_alt
+              </span>
+              <span>Reset Filter</span>
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Inventory Table (INV-3, PSN-1) */}

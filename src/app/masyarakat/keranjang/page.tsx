@@ -108,7 +108,7 @@ export default function KeranjangCheckoutPage() {
     if (!file) return;
     const check = validateUploadFile(file, true);
     if (!check.ok) {
-      setError(check.error || "Berkas bukti bayar tidak valid.");
+      setError(check.error || "File bukti bayar tidak valid.");
       return;
     }
     setError("");
@@ -565,7 +565,7 @@ export default function KeranjangCheckoutPage() {
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-fade-in"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 animate-fade-in"
             role="dialog"
             aria-modal="true"
           >
