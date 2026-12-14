@@ -123,15 +123,15 @@ export default function HomePage() {
                     Kontribusi Sosial Mulai Rp10.000
                   </span>
                   <p className="font-body text-body-md text-light-on-surface-variant">
-                    Mulai dari Rp10.000 per pcs untuk semua pakaian katalog — dicatat sebagai kontribusi sosial, bukan harga jual komersial.
+                    Setiap pakaian dalam katalog dapat diperoleh dengan memberikan kontribusi sosial mulai dari Rp10.000 per item. Kontribusi ini merupakan bentuk dukungan terhadap kegiatan donasi LemariKita, bukan harga jual pakaian.
                   </p>
                 </div>
                 <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-1.5">
                   <span className="font-title text-title-md text-light-secondary">
-                    Bantuan Gratis dalam Lusin
+                    Bantuan Pakaian Gratis untuk Organisasi
                   </span>
                   <p className="font-body text-body-md text-light-on-surface-variant">
-                    Organisasi sosial terverifikasi dapat mengajukan bantuan gratis (1 lusin = 12 pcs) disertai berita acara dan bukti penyaluran.
+                    Organisasi sosial yang telah terverifikasi dapat mengajukan bantuan pakaian secara gratis sebanyak 1 lusin (12 potong). Setiap penyaluran bantuan disertai berita acara dan bukti penyaluran.
                   </p>
                 </div>
               </div>

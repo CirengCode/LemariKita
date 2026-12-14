@@ -242,7 +242,7 @@ function AjukanBantuanContent() {
                   required
                   value={jenisMusibah}
                   onChange={(e) => setJenisMusibah(e.target.value)}
-                  placeholder="Contoh: Banjir Bandang, Kebakaran, Longsor"
+                  placeholder="Jenis bencana atau musibah"
                   className="px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
                 />
               </label>
@@ -256,7 +256,7 @@ function AjukanBantuanContent() {
                   required
                   value={lokasi}
                   onChange={(e) => setLokasi(e.target.value)}
-                  placeholder="Kecamatan, Kabupaten/Kota"
+                  placeholder="Lokasi kejadian (kecamatan, kota/kabupaten)"
                   className="px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
                 />
               </label>
@@ -489,7 +489,7 @@ function AjukanBantuanContent() {
                 required
                 value={alasan}
                 onChange={(e) => setAlasan(e.target.value)}
-                placeholder="Jelaskan kondisi lapangan dan rencana penyaluran kepada korban..."
+                placeholder="Uraian kondisi lapangan dan rencana penyaluran"
                 className="px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
               />
             </label>

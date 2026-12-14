@@ -436,7 +436,7 @@ export default function KeranjangCheckoutPage() {
                           required
                           value={customAlamat}
                           onChange={(e) => setCustomAlamat(e.target.value)}
-                          placeholder="Masukkan alamat tujuan lengkap (sertakan nama kota/kabupaten)"
+                          placeholder="Alamat tujuan lengkap (sertakan kota/kabupaten)"
                           className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:outline-none"
                         />
                         <span className="font-body text-label-sm text-light-on-surface-variant">

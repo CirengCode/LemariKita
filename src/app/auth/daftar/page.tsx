@@ -165,7 +165,7 @@ export default function AuthRegisterPage() {
                 required
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                placeholder="Contoh: Rina Kusuma"
+                placeholder="Nama lengkap"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -179,21 +179,21 @@ export default function AuthRegisterPage() {
                 required
                 value={telepon}
                 onChange={(e) => setTelepon(e.target.value)}
-                placeholder="0812-xxxx-xxxx"
-                className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                placeholder="Nomor telepon aktif"
+                className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
 
             <label className="flex flex-col gap-1.5">
               <span className="font-label text-label-md text-light-on-surface">
-                Email (Harus Unik)
+                Email
               </span>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@email.id"
+                placeholder="Alamat email"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -213,7 +213,7 @@ export default function AuthRegisterPage() {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
+                  placeholder="Kata sandi (min. 6 karakter)"
                   className="w-full pl-3.5 pr-11 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                 />
                 <button
@@ -244,7 +244,7 @@ export default function AuthRegisterPage() {
                 type="text"
                 value={alamat}
                 onChange={(e) => setAlamat(e.target.value)}
-                placeholder="Alamat domisili untuk pengiriman pesanan"
+                placeholder="Alamat lengkap domisili"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -288,7 +288,7 @@ export default function AuthRegisterPage() {
                 required
                 value={namaOrg}
                 onChange={(e) => setNamaOrg(e.target.value)}
-                placeholder="Contoh: Yayasan Peduli Nusantara"
+                placeholder="Nama resmi organisasi / lembaga"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -302,7 +302,7 @@ export default function AuthRegisterPage() {
                 required
                 value={pj}
                 onChange={(e) => setPj(e.target.value)}
-                placeholder="Nama lengkap penanggung jawab"
+                placeholder="Nama penanggung jawab"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -316,7 +316,7 @@ export default function AuthRegisterPage() {
                 required
                 value={orgEmail}
                 onChange={(e) => setOrgEmail(e.target.value)}
-                placeholder="sekretariat@lembaga.org"
+                placeholder="Alamat email resmi lembaga"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -330,8 +330,8 @@ export default function AuthRegisterPage() {
                 required
                 value={kontakResmi}
                 onChange={(e) => setKontakResmi(e.target.value)}
-                placeholder="0812-xxxx-xxxx"
-                className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
+                placeholder="Nomor telepon / WhatsApp resmi"
+                className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
 
@@ -344,7 +344,7 @@ export default function AuthRegisterPage() {
                 required
                 value={orgAlamat}
                 onChange={(e) => setOrgAlamat(e.target.value)}
-                placeholder="Alamat lengkap sekretariat lembaga"
+                placeholder="Alamat sekretariat lembaga"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -358,7 +358,7 @@ export default function AuthRegisterPage() {
                 required
                 value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
-                placeholder="Jelaskan fokus penyaluran atau kegiatan sosial lembaga Anda"
+                placeholder="Deskripsi singkat kegiatan sosial lembaga"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -378,7 +378,7 @@ export default function AuthRegisterPage() {
                   minLength={6}
                   value={orgPassword}
                   onChange={(e) => setOrgPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
+                  placeholder="Kata sandi (min. 6 karakter)"
                   className="w-full pl-3.5 pr-11 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
                 />
                 <button

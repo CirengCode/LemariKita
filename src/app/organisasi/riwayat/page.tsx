@@ -67,6 +67,8 @@ export default function RiwayatBuktiOrganisasiPage() {
   );
   const [rcptDiffNote, setRcptDiffNote] = useState("");
   const [rcptDoc, setRcptDoc] = useState("");
+  const [rcptDocPreview, setRcptDocPreview] = useState("");
+  const [rcptDocError, setRcptDocError] = useState("");
 
   const [evidenceReq, setEvidenceReq] = useState<AssistanceRequest | null>(
     null
@@ -76,6 +78,8 @@ export default function RiwayatBuktiOrganisasiPage() {
   const [evQty, setEvQty] = useState(6);
   const [evLaporan, setEvLaporan] = useState("");
   const [evPhoto, setEvPhoto] = useState("");
+  const [evFileName, setEvFileName] = useState("");
+  const [evFileError, setEvFileError] = useState("");
 
   const [bastReq, setBastReq] = useState<AssistanceRequest | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(
@@ -144,8 +148,30 @@ export default function RiwayatBuktiOrganisasiPage() {
     setRcptQty(totalAlloc);
     setRcptReceiver(currentOrg.penanggung_jawab);
     setRcptDiffNote("");
+    setRcptDoc("");
+    setRcptDocPreview("");
+    setRcptDocError("");
     setDetailReqId(null);
     setReceiptReq(req);
+  };
+
+  const handleReceiptDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const check = validateUploadFile(file, true);
+    if (!check.ok) {
+      setRcptDocError(check.error || "Format file tidak valid.");
+      return;
+    }
+    setRcptDocError("");
+    setRcptDoc(file.name);
+    if (file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = () => setRcptDocPreview(String(reader.result));
+      reader.readAsDataURL(file);
+    } else {
+      setRcptDocPreview("");
+    }
   };
 
   const handleConfirmReceipt = (e: React.FormEvent) => {
@@ -178,6 +204,8 @@ export default function RiwayatBuktiOrganisasiPage() {
     setEvLokasi(req.lokasi);
     setEvQty(dist?.jumlah_diterima ?? 6);
     setEvLaporan("");
+    setEvFileName("");
+    setEvFileError("");
     setEvPhoto(
       getEvidenceSvgDataUri(
         `Penyaluran ${req.jenis_musibah}`,
@@ -191,11 +219,13 @@ export default function RiwayatBuktiOrganisasiPage() {
   const handleEvidencePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const check = validateUploadFile(file, false);
+    const check = validateUploadFile(file, true);
     if (!check.ok) {
-      setFeedback({ ok: false, msg: check.error || "Foto tidak valid." });
+      setEvFileError(check.error || "Format file tidak valid.");
       return;
     }
+    setEvFileError("");
+    setEvFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => setEvPhoto(String(reader.result));
     reader.readAsDataURL(file);
@@ -505,11 +535,25 @@ export default function RiwayatBuktiOrganisasiPage() {
 
                 {evidence && (
                   <div className="p-3.5 rounded bg-light-surface border border-light-outline-variant flex flex-col sm:flex-row gap-3 items-start">
-                    <img
-                      src={evidence.foto_kegiatan}
-                      alt="Bukti kegiatan penyaluran"
-                      className="w-36 h-24 object-cover rounded border border-light-outline-variant shrink-0"
-                    />
+                    {evidence.foto_kegiatan.startsWith("data:application/pdf") ? (
+                      <a
+                        href={evidence.foto_kegiatan}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-36 h-24 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col items-center justify-center gap-1 text-light-primary hover:bg-light-secondary-container/40 transition-colors shrink-0"
+                      >
+                        <span className="material-symbols-outlined text-[28px]" aria-hidden="true">
+                          picture_as_pdf
+                        </span>
+                        <span className="font-label text-label-sm">Lihat PDF</span>
+                      </a>
+                    ) : (
+                      <img
+                        src={evidence.foto_kegiatan}
+                        alt="Bukti kegiatan penyaluran"
+                        className="w-36 h-24 object-cover rounded border border-light-outline-variant shrink-0"
+                      />
+                    )}
                     <div className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-label text-label-lg text-light-on-surface">
@@ -708,21 +752,37 @@ export default function RiwayatBuktiOrganisasiPage() {
                   rows={2}
                   value={rcptDiffNote}
                   onChange={(e) => setRcptDiffNote(e.target.value)}
-                  placeholder="Isi jika jumlah diterima tidak sama dengan jumlah dialokasikan"
+                  placeholder="Jelaskan selisih jumlah jika berbeda dari alokasi"
                   className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
                 />
               </label>
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-md">
-                  Dokumentasi Serah Terima (Opsional)
+                  Dokumentasi Serah Terima (Opsional, JPG/PNG/PDF maks 2 MB)
                 </span>
                 <input
-                  type="text"
-                  value={rcptDoc}
-                  onChange={(e) => setRcptDoc(e.target.value)}
-                  placeholder="foto_terima_paket.jpg"
-                  className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  onChange={handleReceiptDocUpload}
+                  className="px-3 py-2 rounded bg-light-surface border border-dashed border-light-outline-variant font-body text-label-md"
                 />
+                {rcptDocError && (
+                  <span className="font-body text-label-sm text-error">
+                    {rcptDocError}
+                  </span>
+                )}
+                {rcptDoc && (
+                  <span className="font-mono text-label-sm text-light-on-surface-variant">
+                    File: {rcptDoc}
+                  </span>
+                )}
+                {rcptDocPreview && (
+                  <img
+                    src={rcptDocPreview}
+                    alt="Preview dokumentasi serah terima"
+                    className="mt-1.5 h-28 w-full object-cover rounded border border-light-outline-variant"
+                  />
+                )}
               </label>
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -762,21 +822,41 @@ export default function RiwayatBuktiOrganisasiPage() {
               </h3>
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-md">
-                  Foto Kegiatan Penyaluran (Wajib, JPG/PNG maks 2 MB)
+                  Bukti Kegiatan Penyaluran (Wajib, JPG/PNG/PDF maks 2 MB)
                 </span>
                 <input
                   type="file"
-                  accept="image/jpeg,image/png"
+                  accept=".jpg,.jpeg,.png,.pdf"
                   onChange={handleEvidencePhoto}
                   className="px-3 py-2 rounded bg-light-surface border border-dashed border-light-outline-variant font-body text-label-md"
                 />
-                {evPhoto && (
-                  <img
-                    src={evPhoto}
-                    alt="Preview bukti"
-                    className="mt-2 h-32 w-full object-cover rounded border border-light-outline-variant"
-                  />
+                {evFileError && (
+                  <span className="font-body text-label-sm text-error">
+                    {evFileError}
+                  </span>
                 )}
+                {evFileName && (
+                  <span className="font-mono text-label-sm text-light-on-surface-variant">
+                    File: {evFileName}
+                  </span>
+                )}
+                {evPhoto &&
+                  (evPhoto.startsWith("data:application/pdf") ? (
+                    <div className="mt-2 px-3.5 py-3 rounded border border-light-outline-variant bg-light-surface flex items-center gap-2.5 text-light-primary">
+                      <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
+                        picture_as_pdf
+                      </span>
+                      <span className="font-body text-body-md text-light-on-surface truncate">
+                        {evFileName || "Dokumen PDF bukti penyaluran"}
+                      </span>
+                    </div>
+                  ) : (
+                    <img
+                      src={evPhoto}
+                      alt="Preview bukti"
+                      className="mt-2 h-32 w-full object-cover rounded border border-light-outline-variant"
+                    />
+                  ))}
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1">
@@ -826,7 +906,7 @@ export default function RiwayatBuktiOrganisasiPage() {
                   required
                   value={evLaporan}
                   onChange={(e) => setEvLaporan(e.target.value)}
-                  placeholder="Ringkasan penyerahan pakaian kepada warga terdampak..."
+                  placeholder="Ringkasan kegiatan dan penyerahan bantuan di lapangan"
                   className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
                 />
               </label>

@@ -23,7 +23,7 @@ const EMPTY_ROW: NewDonationItemInput = {
 };
 
 export default function DonasiSayaPage() {
-  const { state, currentUser, submitDonation, resubmitExpiredDonation } =
+  const { state, currentToday, currentUser, submitDonation, resubmitExpiredDonation } =
     useLemariKita();
 
   const [rows, setRows] = useState<NewDonationItemInput[]>([{ ...EMPTY_ROW }]);
@@ -57,7 +57,7 @@ export default function DonasiSayaPage() {
   const myDonations = state.clothing_donations.filter(
     (d) => d.user_id === currentUser.id
   );
-  const today = new Date().toISOString().slice(0, 10);
+  const today = currentToday;
 
   // DON-4: Active donation approaching day-5 reminder
   const reminderDonation = myDonations.find((d) => {
@@ -335,7 +335,7 @@ export default function DonasiSayaPage() {
                     onChange={(e) =>
                       updateRow(idx, { catatan_item: e.target.value })
                     }
-                    placeholder="Contoh: Sudah dicuci bersih"
+                    placeholder="Keterangan tambahan pakaian (opsional)"
                     className="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md"
                   />
                 </label>
@@ -351,7 +351,7 @@ export default function DonasiSayaPage() {
               type="text"
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
-              placeholder="Contoh: Rencana diantar hari Sabtu pagi"
+              placeholder="Catatan pengiriman atau jadwal antar (opsional)"
               className="px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
             />
           </label>

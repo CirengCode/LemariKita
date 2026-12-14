@@ -65,7 +65,7 @@ export default function AuthLoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="nama@email.id atau 0812xxxxxxxx"
+            placeholder="Email atau nomor telepon"
             className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
           />
         </label>
@@ -84,7 +84,7 @@ export default function AuthLoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Masukkan kata sandi"
+              placeholder="Kata sandi"
               className="w-full pl-3.5 pr-11 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
             />
             <button

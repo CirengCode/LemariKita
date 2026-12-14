@@ -1,12 +1,15 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { INITIAL_STATE } from "@/lib/seed-data";
 import {
   addDaysIso,
   CONTRIBUTION_PER_PCS,
   daysBetween,
+  getEffectiveTodayIso,
+  getSimulatedDayOffset,
   PCS_PER_DOZEN,
+  SIMULATED_DAY_OFFSET_KEY,
 } from "@/lib/constants";
 import {
   getClothingSvgDataUri,
@@ -14,6 +17,7 @@ import {
 } from "@/lib/clothing-visuals";
 import {
   AssistanceRequest,
+  CartItem,
   ClothingCategory,
   ClothingCondition,
   ClothingItem,
@@ -31,6 +35,26 @@ import {
 } from "@/lib/types";
 
 const STORAGE_KEY = "lemarikita_kaltim_v3";
+const TAB_SESSION_KEY = "lemarikita_tab_session_v1";
+
+interface TabSession {
+  currentUserId: string | null;
+  cart: CartItem[];
+}
+
+function readLatestSharedState(): LemariKitaState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as LemariKitaState;
+    if (parsed && Array.isArray(parsed.users) && parsed.settings) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
+}
 
 export interface NewDonationItemInput {
   kategori: ClothingCategory;
@@ -59,6 +83,7 @@ export interface InspectionItemInput {
 
 interface LemariKitaContextValue {
   state: LemariKitaState;
+  currentToday: string;
   currentUser: User | null;
   currentOrg: Organization | null;
   hydrated: boolean;
@@ -222,7 +247,7 @@ interface LemariKitaContextValue {
 const LemariKitaContext = createContext<LemariKitaContextValue | null>(null);
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return getEffectiveTodayIso();
 }
 
 function nowIso(): string {
@@ -236,19 +261,19 @@ function genId(prefix: string): string {
 export function LemariKitaProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<LemariKitaState>(INITIAL_STATE);
   const [hydrated, setHydrated] = useState(false);
+  const [dayOffset, setDayOffset] = useState(0);
+  const skipNextBroadcastRef = useRef(false);
+
+  const currentToday = getEffectiveTodayIso(dayOffset);
 
   // Hydrate + evaluate expired donations (DON-4)
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      let loaded: LemariKitaState = INITIAL_STATE;
-      if (raw) {
-        const parsed = JSON.parse(raw) as LemariKitaState;
-        if (parsed && Array.isArray(parsed.users) && parsed.settings) {
-          loaded = parsed;
-        }
-      }
-      const today = todayIso();
+      const initialOffset = getSimulatedDayOffset();
+      setDayOffset(initialOffset);
+      const parsed = readLatestSharedState();
+      const loaded: LemariKitaState = parsed ?? INITIAL_STATE;
+      const today = getEffectiveTodayIso(initialOffset);
       const updatedDonations = loaded.clothing_donations.map((d) => {
         if (
           d.status === "menunggu_penyerahan" &&
@@ -277,8 +302,29 @@ export function LemariKitaProvider({ children }: { children: React.ReactNode }) 
           ? { ...ev, foto_kegiatan: getEvidenceSvgDataUri(ev.lokasi) }
           : ev
       );
+
+      // Sesi login & keranjang per-tab (agar 2 tab di browser yang sama bisa login akun berbeda)
+      let tabUserId = loaded.currentUserId;
+      let tabCart = loaded.cart;
+      try {
+        const rawTab = sessionStorage.getItem(TAB_SESSION_KEY);
+        if (rawTab) {
+          const parsedTab = JSON.parse(rawTab) as TabSession;
+          const validUser =
+            parsedTab.currentUserId &&
+            loaded.users.some((u) => u.id === parsedTab.currentUserId);
+          tabUserId = validUser ? parsedTab.currentUserId : null;
+          tabCart = Array.isArray(parsedTab.cart) ? parsedTab.cart : [];
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+
+      skipNextBroadcastRef.current = true;
       setState({
         ...loaded,
+        currentUserId: tabUserId,
+        cart: tabCart,
         clothing_donations: updatedDonations,
         clothing_items: migratedClothing,
         donation_items: migratedDonationItems,
@@ -291,8 +337,93 @@ export function LemariKitaProvider({ children }: { children: React.ReactNode }) 
     }
   }, []);
 
+  // Sinkronisasi real-time antar-tab di browser yang sama (stok, pesanan, donasi, bantuan)
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY || !e.newValue) return;
+      try {
+        const incoming = JSON.parse(e.newValue) as LemariKitaState;
+        if (!incoming || !Array.isArray(incoming.users) || !incoming.settings) {
+          return;
+        }
+        skipNextBroadcastRef.current = true;
+        setState((prev) => ({
+          ...incoming,
+          // Pertahankan sesi login & keranjang milik tab ini sendiri
+          currentUserId: prev.currentUserId,
+          cart: prev.cart,
+        }));
+      } catch {
+        // Ignore malformed cross-tab payloads
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  // Helper testing tersembunyi di Browser Console: simulasiHari(8) / simulasiHari(0)
+  useEffect(() => {
+    const win = window as unknown as {
+      simulasiHari?: (days?: number) => string;
+    };
+    win.simulasiHari = (days = 0) => {
+      const offset = Number.isFinite(Number(days)) ? Math.trunc(Number(days)) : 0;
+      try {
+        if (offset === 0) {
+          sessionStorage.removeItem(SIMULATED_DAY_OFFSET_KEY);
+        } else {
+          sessionStorage.setItem(SIMULATED_DAY_OFFSET_KEY, String(offset));
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+      const nextToday = getEffectiveTodayIso(offset);
+      setDayOffset(offset);
+      setState((prev) => ({
+        ...prev,
+        clothing_donations: prev.clothing_donations.map((d) => {
+          if (
+            d.status === "menunggu_penyerahan" &&
+            daysBetween(d.batas_penyerahan, nextToday) > 0
+          ) {
+            return { ...d, status: "kedaluwarsa" as DonationStatus };
+          }
+          if (
+            d.status === "kedaluwarsa" &&
+            daysBetween(d.batas_penyerahan, nextToday) <= 0
+          ) {
+            return { ...d, status: "menunggu_penyerahan" as DonationStatus };
+          }
+          return d;
+        }),
+      }));
+      const msg =
+        offset === 0
+          ? `Simulasi hari direset. Tanggal sistem kembali ke hari ini (${nextToday}).`
+          : `Simulasi aktif: maju ${offset > 0 ? `+${offset}` : offset} hari -> tanggal sistem sekarang ${nextToday}.`;
+      console.info(`[LemariKita] ${msg}`);
+      return msg;
+    };
+    return () => {
+      delete win.simulasiHari;
+    };
+  }, []);
+
   useEffect(() => {
     if (!hydrated) return;
+    try {
+      const tabSession: TabSession = {
+        currentUserId: state.currentUserId,
+        cart: state.cart,
+      };
+      sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify(tabSession));
+    } catch {
+      // Ignore sessionStorage quota errors
+    }
+    if (skipNextBroadcastRef.current) {
+      skipNextBroadcastRef.current = false;
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -641,15 +772,24 @@ export function LemariKitaProvider({ children }: { children: React.ReactNode }) 
       return { ok: false, error: "Keranjang Anda masih kosong." };
     }
 
-    // ORD-6: Atomic availability check for all cart items at once
+    // ORD-6: Atomic availability check against the freshest cross-tab state in localStorage
+    const latestShared = readLatestSharedState() ?? state;
     const unavailableItems: ClothingItem[] = [];
     for (const c of state.cart) {
-      const inv = state.clothing_items.find((i) => i.id === c.clothing_item_id);
+      const inv = latestShared.clothing_items.find(
+        (i) => i.id === c.clothing_item_id
+      );
       if (!inv || inv.status_stok !== "tersedia" || inv.nonaktif) {
         if (inv) unavailableItems.push(inv);
       }
     }
     if (unavailableItems.length > 0) {
+      skipNextBroadcastRef.current = true;
+      setState((prev) => ({
+        ...latestShared,
+        currentUserId: prev.currentUserId,
+        cart: prev.cart,
+      }));
       return {
         ok: false,
         error:
@@ -688,7 +828,7 @@ export function LemariKitaProvider({ children }: { children: React.ReactNode }) 
       };
     }
 
-    const seq = String(89 + state.orders.length).padStart(3, "0");
+    const seq = String(89 + latestShared.orders.length).padStart(3, "0");
     const orderId = `ORD-2026-${seq}`;
     const invoiceNo = `INV/LK/2026/0${seq}`;
     const today = todayIso();
@@ -708,70 +848,74 @@ export function LemariKitaProvider({ children }: { children: React.ReactNode }) 
       waktu: now,
     }));
 
-    setState((prev) => ({
-      ...prev,
-      clothing_items: prev.clothing_items.map((item) =>
-        cartIds.has(item.id) ? { ...item, status_stok: "dipesan" } : item
-      ),
-      stock_movements: [...newMovements, ...prev.stock_movements],
-      orders: [
-        {
-          id: orderId,
-          nomor_invoice: invoiceNo,
-          user_id: currentUser.id,
-          tanggal: today,
-          metode_penerimaan: data.metode_penerimaan,
-          alamat_tujuan:
-            data.metode_penerimaan === "kirim"
-              ? data.alamat_tujuan?.trim()
-              : undefined,
-          zona_ongkir_id: rate?.id,
-          total_kontribusi: totalKontribusi,
-          tambahan_sukarela: tambahan,
-          ongkir,
-          total_bayar: totalBayar,
-          status: "menunggu_konfirmasi",
-        },
-        ...prev.orders,
-      ],
-      order_details: [
-        ...state.cart.map((c) => ({
-          id: genId("ODD"),
-          order_id: orderId,
-          clothing_item_id: c.clothing_item_id,
-          kontribusi: Math.round(c.kontribusi ?? CONTRIBUTION_PER_PCS),
-        })),
-        ...prev.order_details,
-      ],
-      payments: [
-        {
-          id: genId("PAY"),
-          order_id: orderId,
-          nominal_kontribusi: totalKontribusi,
-          tambahan_sukarela: tambahan,
-          ongkir,
-          total_dibayar: totalBayar,
-          bukti_bayar: data.bukti_bayar || "bukti_transfer.png",
-          status_konfirmasi: "menunggu_verifikasi",
-        },
-        ...prev.payments,
-      ],
-      shipments:
-        data.metode_penerimaan === "kirim" && rate
-          ? [
-              {
-                id: genId("SHP"),
-                order_id: orderId,
-                alamat: data.alamat_tujuan?.trim() || currentUser.alamat || "-",
-                zona: rate.zona,
-                ongkir,
-                status: "menunggu_pengiriman",
-              },
-              ...prev.shipments,
-            ]
-          : prev.shipments,
-      cart: [],
-    }));
+    setState((prev) => {
+      const base = readLatestSharedState() ?? prev;
+      return {
+        ...base,
+        currentUserId: prev.currentUserId,
+        clothing_items: base.clothing_items.map((item) =>
+          cartIds.has(item.id) ? { ...item, status_stok: "dipesan" } : item
+        ),
+        stock_movements: [...newMovements, ...base.stock_movements],
+        orders: [
+          {
+            id: orderId,
+            nomor_invoice: invoiceNo,
+            user_id: currentUser.id,
+            tanggal: today,
+            metode_penerimaan: data.metode_penerimaan,
+            alamat_tujuan:
+              data.metode_penerimaan === "kirim"
+                ? data.alamat_tujuan?.trim()
+                : undefined,
+            zona_ongkir_id: rate?.id,
+            total_kontribusi: totalKontribusi,
+            tambahan_sukarela: tambahan,
+            ongkir,
+            total_bayar: totalBayar,
+            status: "menunggu_konfirmasi",
+          },
+          ...base.orders,
+        ],
+        order_details: [
+          ...state.cart.map((c) => ({
+            id: genId("ODD"),
+            order_id: orderId,
+            clothing_item_id: c.clothing_item_id,
+            kontribusi: Math.round(c.kontribusi ?? CONTRIBUTION_PER_PCS),
+          })),
+          ...base.order_details,
+        ],
+        payments: [
+          {
+            id: genId("PAY"),
+            order_id: orderId,
+            nominal_kontribusi: totalKontribusi,
+            tambahan_sukarela: tambahan,
+            ongkir,
+            total_dibayar: totalBayar,
+            bukti_bayar: data.bukti_bayar || "bukti_transfer.png",
+            status_konfirmasi: "menunggu_verifikasi",
+          },
+          ...base.payments,
+        ],
+        shipments:
+          data.metode_penerimaan === "kirim" && rate
+            ? [
+                {
+                  id: genId("SHP"),
+                  order_id: orderId,
+                  alamat: data.alamat_tujuan?.trim() || currentUser.alamat || "-",
+                  zona: rate.zona,
+                  ongkir,
+                  status: "menunggu_pengiriman",
+                },
+                ...base.shipments,
+              ]
+            : base.shipments,
+        cart: [],
+      };
+    });
 
     return { ok: true, orderId };
   };
@@ -1607,6 +1751,9 @@ export function LemariKitaProvider({ children }: { children: React.ReactNode }) 
 
   const resetDemoData = () => {
     localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(TAB_SESSION_KEY);
+    sessionStorage.removeItem(SIMULATED_DAY_OFFSET_KEY);
+    setDayOffset(0);
     setState(INITIAL_STATE);
   };
 
@@ -1614,6 +1761,7 @@ export function LemariKitaProvider({ children }: { children: React.ReactNode }) 
     <LemariKitaContext.Provider
       value={{
         state,
+        currentToday,
         currentUser,
         currentOrg,
         hydrated,

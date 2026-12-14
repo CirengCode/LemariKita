@@ -24,7 +24,7 @@ export default function AdminBantuanVerifikasiPage() {
 
   const [tab, setTab] = useState<"bantuan" | "verifikasi" | "bukti">("bantuan");
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(
-    null
+    null,
   );
 
   // Detail modal states (click card to open full details)
@@ -52,18 +52,19 @@ export default function AdminBantuanVerifikasiPage() {
   const [revNote, setRevNote] = useState("");
 
   const detailReq = detailReqId
-    ? state.assistance_requests.find((r) => r.id === detailReqId) ?? null
+    ? (state.assistance_requests.find((r) => r.id === detailReqId) ?? null)
     : null;
   const detailOrg = detailOrgId
-    ? state.organizations.find((o) => o.id === detailOrgId) ?? null
+    ? (state.organizations.find((o) => o.id === detailOrgId) ?? null)
     : null;
   const detailEvidence: DistributionEvidence | null = detailEvidenceId
-    ? state.distribution_evidences.find((e) => e.id === detailEvidenceId) ?? null
+    ? (state.distribution_evidences.find((e) => e.id === detailEvidenceId) ??
+      null)
     : null;
 
   const openReviewModal = (req: AssistanceRequest) => {
     const details = state.assistance_details.filter(
-      (d) => d.request_id === req.id
+      (d) => d.request_id === req.id,
     );
     const map: Record<string, number> = {};
     details.forEach((d) => {
@@ -89,7 +90,10 @@ export default function AdminBantuanVerifikasiPage() {
       })),
     });
     if (!res.ok) {
-      setFeedback({ ok: false, msg: res.error || "Gagal menyimpan keputusan." });
+      setFeedback({
+        ok: false,
+        msg: res.error || "Gagal menyimpan keputusan.",
+      });
       return;
     }
     setReviewReq(null);
@@ -170,10 +174,13 @@ export default function AdminBantuanVerifikasiPage() {
 
       {/* TAB 1: Pengajuan Bantuan — Compact Clickable Cards */}
       {tab === "bantuan" && (
-        <div key="tab-bantuan" className="flex flex-col gap-3 animate-page-enter">
+        <div
+          key="tab-bantuan"
+          className="flex flex-col gap-3 animate-page-enter"
+        >
           {state.assistance_requests.map((req) => {
             const org = state.organizations.find(
-              (o) => o.id === req.organization_id
+              (o) => o.id === req.organization_id,
             );
             return (
               <button
@@ -190,7 +197,8 @@ export default function AdminBantuanVerifikasiPage() {
                     <StatusBadge status={req.status} />
                   </div>
                   <p className="font-body text-body-md text-light-on-surface-variant truncate">
-                    {req.jenis_musibah} • {req.lokasi} • {formatDate(req.tanggal)}
+                    {req.jenis_musibah} • {req.lokasi} •{" "}
+                    {formatDate(req.tanggal)}
                   </p>
                 </div>
 
@@ -262,10 +270,10 @@ export default function AdminBantuanVerifikasiPage() {
           ) : (
             state.distribution_evidences.map((ev) => {
               const req = state.assistance_requests.find(
-                (r) => r.id === ev.request_id
+                (r) => r.id === ev.request_id,
               );
               const org = state.organizations.find(
-                (o) => o.id === req?.organization_id
+                (o) => o.id === req?.organization_id,
               );
               return (
                 <button
@@ -310,10 +318,10 @@ export default function AdminBantuanVerifikasiPage() {
         detailReq &&
         (() => {
           const org = state.organizations.find(
-            (o) => o.id === detailReq.organization_id
+            (o) => o.id === detailReq.organization_id,
           );
           const details = state.assistance_details.filter(
-            (d) => d.request_id === detailReq.id
+            (d) => d.request_id === detailReq.id,
           );
           return createPortal(
             <div
@@ -395,7 +403,7 @@ export default function AdminBantuanVerifikasiPage() {
                         (i) =>
                           i.status_stok === "tersedia" &&
                           !i.nonaktif &&
-                          i.kategori === d.kategori
+                          i.kategori === d.kategori,
                       ).length;
                       return (
                         <div
@@ -406,7 +414,8 @@ export default function AdminBantuanVerifikasiPage() {
                             {d.kategori} ({d.ukuran})
                           </span>
                           <span className="font-mono text-label-md text-light-on-surface-variant">
-                            Diminta: <strong>{d.jumlah_diminta_lusin} lusin</strong> (
+                            Diminta:{" "}
+                            <strong>{d.jumlah_diminta_lusin} lusin</strong> (
                             {d.jumlah_diminta_pcs} pcs) • Stok: {avail} pcs
                             {d.jumlah_disetujui_pcs !== undefined &&
                               ` • Disetujui: ${d.jumlah_disetujui_pcs} pcs`}
@@ -453,7 +462,7 @@ export default function AdminBantuanVerifikasiPage() {
                 </div>
               </div>
             </div>,
-            document.body
+            document.body,
           );
         })()}
 
@@ -462,7 +471,7 @@ export default function AdminBantuanVerifikasiPage() {
         detailOrg &&
         (() => {
           const docs = state.organization_documents.filter(
-            (d) => d.organization_id === detailOrg.id
+            (d) => d.organization_id === detailOrg.id,
           );
           return createPortal(
             <div
@@ -522,7 +531,9 @@ export default function AdminBantuanVerifikasiPage() {
                     <dt className="font-label text-label-md text-light-on-surface-variant">
                       Alamat Sekretariat
                     </dt>
-                    <dd className="text-light-on-surface">{detailOrg.alamat}</dd>
+                    <dd className="text-light-on-surface">
+                      {detailOrg.alamat}
+                    </dd>
                   </div>
                 </dl>
 
@@ -605,7 +616,7 @@ export default function AdminBantuanVerifikasiPage() {
                 </div>
               </div>
             </div>,
-            document.body
+            document.body,
           );
         })()}
 
@@ -614,10 +625,10 @@ export default function AdminBantuanVerifikasiPage() {
         detailEvidence &&
         (() => {
           const req = state.assistance_requests.find(
-            (r) => r.id === detailEvidence.request_id
+            (r) => r.id === detailEvidence.request_id,
           );
           const org = state.organizations.find(
-            (o) => o.id === req?.organization_id
+            (o) => o.id === req?.organization_id,
           );
           return createPortal(
             <div
@@ -651,14 +662,44 @@ export default function AdminBantuanVerifikasiPage() {
                 </div>
 
                 <div className="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface">
-                  <Image
-                    src={detailEvidence.foto_kegiatan}
-                    alt="Bukti penyaluran"
-                    width={640}
-                    height={360}
-                    unoptimized
-                    className="w-full h-56 object-cover"
-                  />
+                  {detailEvidence.foto_kegiatan.startsWith(
+                    "data:application/pdf",
+                  ) ? (
+                    <div className="p-6 flex flex-col items-center justify-center gap-3 text-center">
+                      <span
+                        className="material-symbols-outlined text-[40px] text-light-primary"
+                        aria-hidden="true"
+                      >
+                        picture_as_pdf
+                      </span>
+                      <p className="font-body text-body-md text-light-on-surface">
+                        Bukti penyaluran diunggah dalam format dokumen PDF.
+                      </p>
+                      <a
+                        href={detailEvidence.foto_kegiatan}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
+                      >
+                        <span
+                          className="material-symbols-outlined text-[16px]"
+                          aria-hidden="true"
+                        >
+                          open_in_new
+                        </span>
+                        <span>Buka Dokumen PDF</span>
+                      </a>
+                    </div>
+                  ) : (
+                    <Image
+                      src={detailEvidence.foto_kegiatan}
+                      alt="Bukti penyaluran"
+                      width={640}
+                      height={360}
+                      unoptimized
+                      className="w-full h-56 object-cover"
+                    />
+                  )}
                 </div>
 
                 <dl className="grid grid-cols-2 gap-3 text-body-md bg-light-surface rounded-md p-3.5 border border-light-outline-variant">
@@ -715,7 +756,7 @@ export default function AdminBantuanVerifikasiPage() {
                         onClick={() => {
                           verifyDistributionEvidence(
                             detailEvidence.id,
-                            "diterima"
+                            "diterima",
                           );
                           setDetailEvidenceId(null);
                           setFeedback({
@@ -732,7 +773,7 @@ export default function AdminBantuanVerifikasiPage() {
                 </div>
               </div>
             </div>,
-            document.body
+            document.body,
           );
         })()}
 
@@ -754,7 +795,9 @@ export default function AdminBantuanVerifikasiPage() {
               </h3>
 
               <label className="flex flex-col gap-1">
-                <span className="font-label text-label-md">Keputusan Admin</span>
+                <span className="font-label text-label-md">
+                  Keputusan Admin
+                </span>
                 <select
                   value={reviewDecision}
                   onChange={(e) =>
@@ -762,7 +805,7 @@ export default function AdminBantuanVerifikasiPage() {
                       e.target.value as
                         | "disetujui"
                         | "disetujui_dengan_penyesuaian"
-                        | "ditolak"
+                        | "ditolak",
                     )
                   }
                   className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
@@ -819,7 +862,7 @@ export default function AdminBantuanVerifikasiPage() {
                   required={reviewDecision !== "disetujui"}
                   value={reviewReason}
                   onChange={(e) => setReviewReason(e.target.value)}
-                  placeholder="Jelaskan alasan penyesuaian stok atau penolakan..."
+                  placeholder="Alasan penyesuaian stok atau penolakan"
                   className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
                 />
               </label>
@@ -841,7 +884,7 @@ export default function AdminBantuanVerifikasiPage() {
               </div>
             </form>
           </div>,
-          document.body
+          document.body,
         )}
 
       {/* Modal Reject/Suspend Org */}

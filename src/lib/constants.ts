@@ -2,6 +2,25 @@ import { ClothingCategory, ClothingCondition, ShippingRate } from "./types";
 
 export const CONTRIBUTION_PER_PCS = 10000;
 export const PCS_PER_DOZEN = 12;
+export const SIMULATED_DAY_OFFSET_KEY = "lemarikita_sim_day_offset";
+
+export function getSimulatedDayOffset(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const raw = sessionStorage.getItem(SIMULATED_DAY_OFFSET_KEY);
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? Math.trunc(parsed) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function getEffectiveTodayIso(offsetDays?: number): string {
+  const offset = offsetDays ?? getSimulatedDayOffset();
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB (SYS-1)
 export const ALLOWED_UPLOAD_TYPES = [
   "image/jpeg",

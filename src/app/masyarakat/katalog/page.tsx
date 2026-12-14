@@ -184,7 +184,7 @@ export default function KatalogPage() {
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Cari kemeja, jaket, sweater..."
+                  placeholder="Cari nama atau jenis pakaian"
                   className="w-full pl-10 pr-4 py-2 rounded bg-light-surface border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:border-light-primary focus:outline-none"
                 />
               </div>

@@ -209,7 +209,7 @@ export default function LupaKataSandiPage() {
                 required
                 value={contactInput}
                 onChange={(e) => setContactInput(e.target.value)}
-                placeholder="nama@email.id atau 0812xxxxxxxx"
+                placeholder="Email atau nomor telepon terdaftar"
                 className="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
             </label>
@@ -362,7 +362,7 @@ export default function LupaKataSandiPage() {
                 minLength={6}
                 value={newPass}
                 onChange={(e) => setNewPass(e.target.value)}
-                placeholder="Minimal 6 karakter"
+                placeholder="Kata sandi baru (min. 6 karakter)"
                 className="w-full pl-3.5 pr-11 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
               <button
@@ -400,7 +400,7 @@ export default function LupaKataSandiPage() {
                 minLength={6}
                 value={confirmPass}
                 onChange={(e) => setConfirmPass(e.target.value)}
-                placeholder="Ulangi kata sandi baru"
+                placeholder="Konfirmasi kata sandi baru"
                 className="w-full pl-3.5 pr-11 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"
               />
               <button

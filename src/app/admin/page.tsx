@@ -95,7 +95,7 @@ export default function AdminDashboardPage() {
                 type="search"
                 value={quickCode}
                 onChange={(e) => setQuickCode(e.target.value)}
-                placeholder="Cari kode donasi (DON-2026-...)"
+                placeholder="Cari kode donasi"
                 className="w-full pl-10 pr-4 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-mono text-mono-md focus:border-light-primary focus:outline-none"
               />
             </div>

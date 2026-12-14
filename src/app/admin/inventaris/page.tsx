@@ -136,7 +136,7 @@ export default function AdminInventarisPage() {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari ID (ITM-...) atau nama..."
+          placeholder="Cari ID atau nama pakaian"
           className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
         />
         <select

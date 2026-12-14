@@ -39,7 +39,7 @@ export default function AdminPenggunaPage() {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari nama, email, atau nomor telepon..."
+          placeholder="Cari nama, email, atau nomor telepon"
           className="flex-1 px-3.5 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
         />
         <select

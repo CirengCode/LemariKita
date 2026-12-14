@@ -264,7 +264,7 @@ export default function AdminPengaturanPage() {
               type="text"
               value={newReason}
               onChange={(e) => setNewReason(e.target.value)}
-              placeholder="Tambah alasan penolakan baku..."
+              placeholder="Alasan penolakan baku baru"
               className="flex-1 px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
             />
             <button

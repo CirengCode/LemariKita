@@ -380,7 +380,7 @@ export default function MasyarakatProfilPage() {
                 type="text"
                 value={kota}
                 onChange={(e) => setKota(e.target.value)}
-                placeholder="Kota Samarinda"
+                placeholder="Nama kota / kabupaten"
                 className="px-3.5 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:outline-none"
               />
             </label>
@@ -396,8 +396,8 @@ export default function MasyarakatProfilPage() {
                 onChange={(e) =>
                   setKodePos(e.target.value.replace(/\D/g, "").slice(0, 5))
                 }
-                placeholder="75124"
-                className="px-3 py-2.5 rounded bg-light-surface border border-light-outline-variant font-mono text-mono-md focus:border-light-primary focus:outline-none"
+                placeholder="Kode pos (5 digit)"
+                className="px-3 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md tabular-nums focus:border-light-primary focus:outline-none"
               />
             </label>
           </div>
@@ -464,7 +464,7 @@ export default function MasyarakatProfilPage() {
                 required
                 value={oldPass}
                 onChange={(e) => setOldPass(e.target.value)}
-                placeholder="Masukkan sandi lama"
+                placeholder="Kata sandi saat ini"
                 className="w-full pl-3.5 pr-10 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:outline-none"
               />
               <button
@@ -495,7 +495,7 @@ export default function MasyarakatProfilPage() {
                 minLength={6}
                 value={newPass}
                 onChange={(e) => setNewPass(e.target.value)}
-                placeholder="Minimal 6 karakter"
+                placeholder="Kata sandi baru (min. 6 karakter)"
                 className="w-full pl-3.5 pr-10 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:outline-none"
               />
               <button
@@ -526,7 +526,7 @@ export default function MasyarakatProfilPage() {
                 minLength={6}
                 value={confirmPass}
                 onChange={(e) => setConfirmPass(e.target.value)}
-                placeholder="Ulangi sandi baru"
+                placeholder="Konfirmasi kata sandi baru"
                 className="w-full pl-3.5 pr-10 py-2.5 rounded bg-light-surface border border-light-outline-variant font-body text-body-md focus:border-light-primary focus:outline-none"
               />
               <button

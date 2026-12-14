@@ -243,7 +243,7 @@ export default function AdminPesananPage() {
                 required
                 value={kurir}
                 onChange={(e) => setKurir(e.target.value)}
-                placeholder="JNE Reguler / J&T / SiCepat"
+                placeholder="Nama ekspedisi / kurir"
                 className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md"
               />
             </label>
@@ -254,8 +254,8 @@ export default function AdminPesananPage() {
                 required
                 value={resi}
                 onChange={(e) => setResi(e.target.value)}
-                placeholder="Contoh: JNE8829109921"
-                className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-mono text-mono-md"
+                placeholder="Nomor resi pengiriman"
+                className="px-3 py-2 rounded bg-light-surface border border-light-outline-variant font-body text-body-md tabular-nums"
               />
             </label>
             <div className="flex justify-end gap-2 pt-2">

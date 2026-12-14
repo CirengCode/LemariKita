@@ -85,7 +85,7 @@ function AdminDonasiContent() {
             type="search"
             value={searchKode}
             onChange={(e) => setSearchKode(e.target.value)}
-            placeholder="Cari kode donasi / nama donatur..."
+            placeholder="Cari kode donasi atau nama donatur"
             className="w-full pl-10 pr-4 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md focus:border-light-primary focus:outline-none"
           />
         </div>
@@ -286,7 +286,7 @@ function AdminDonasiContent() {
                                 },
                               }))
                             }
-                            placeholder="Catatan detail untuk donatur..."
+                            placeholder="Catatan pemeriksaan untuk donatur"
                             className="px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md"
                           />
                         </label>
